@@ -1,0 +1,84 @@
+---
+import TopBar from "../components/portfolio/TopBar.astro";
+import HeroSection from "../components/portfolio/HeroSection.astro";
+import TrustedBrandsSection from "../components/portfolio/TrustedBrandsSection.astro";
+import SkillsSection from "../components/portfolio/SkillsSection.astro";
+import SoftSkillsSection from "../components/portfolio/SoftSkillsSection.astro";
+import ExperienceSection from "../components/portfolio/ExperienceSection.astro";
+import EducationCtaSection from "../components/portfolio/EducationCtaSection.astro";
+import PortfolioFooter from "../components/portfolio/PortfolioFooter.astro";
+import MobileFab from "../components/portfolio/MobileFab.astro";
+import { getLocalizedPath, getTranslations } from "../i18n";
+import "../styles/global.css";
+
+const locale = "es" as const;
+const t = getTranslations(locale);
+
+const canonicalBase = Astro.site?.toString().replace(/\/$/, "") ?? Astro.url.origin;
+const canonicalPath = getLocalizedPath(locale);
+const canonical = `${canonicalBase}${canonicalPath}`;
+const enHref = `${canonicalBase}${getLocalizedPath("en")}`;
+const esHref = `${canonicalBase}${getLocalizedPath("es")}`;
+
+const previewImage = `${canonicalBase}/favicon.svg`;
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={t.seo.description} />
+    <meta name="keywords" content={t.seo.keywords} />
+    <meta name="robots" content="index, follow" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="es" href={esHref} />
+    <link rel="alternate" hreflang="x-default" href={enHref} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.seo.siteName} />
+    <meta property="og:title" content={t.seo.ogTitle} />
+    <meta property="og:description" content={t.seo.ogDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={previewImage} />
+    <meta property="og:locale" content="es_ES" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.seo.ogTitle} />
+    <meta name="twitter:description" content={t.seo.ogDescription} />
+    <meta name="twitter:image" content={previewImage} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>{t.seo.title}</title>
+  </head>
+
+  <body class="selection:bg-primary/30 selection:text-coffee">
+    <TopBar t={t} currentLocale={locale} enPath={getLocalizedPath("en")} esPath={getLocalizedPath("es")} />
+
+    <main class="mx-auto max-w-3xl space-y-24 px-6 pb-12 pt-32">
+      <HeroSection t={t} />
+      <TrustedBrandsSection t={t} />
+      <SkillsSection t={t} />
+      <SoftSkillsSection t={t} />
+      <ExperienceSection t={t} />
+      <EducationCtaSection t={t} />
+    </main>
+
+    <PortfolioFooter t={t} />
+    <MobileFab t={t} />
+  </body>
+</html>

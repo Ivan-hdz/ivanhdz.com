@@ -1,0 +1,208 @@
+---
+// @ts-nocheck
+const { t } = Astro.props;
+
+const titleText = String((t && t.skills && t.skills.title) || "").toLowerCase();
+const isSpanish = titleText.includes("tecnico") || titleText.includes("técnico");
+
+const logoByTech = {
+  angular: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/angularjs/angularjs-original.svg",
+  react: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+  "next.js": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg",
+  javascript: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
+  typescript: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
+  "node.js": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
+  express: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg",
+  java: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg",
+  aws: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  "aws cloud": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
+  terraform: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/terraform/terraform-original.svg",
+  go: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg",
+  golang: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/go/go-original.svg",
+  "c#": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg",
+  ".net": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dot-net/dot-net-original.svg",
+  sveltekit: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/svelte/svelte-original.svg",
+  svelte: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/svelte/svelte-original.svg",
+  docker: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
+  graphql: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/graphql/graphql-plain.svg",
+  postgresql: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
+  kubernetes: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg",
+  redis: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg",
+  "ci/cd": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/githubactions/githubactions-original.svg",
+  python: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg"
+};
+
+const chipExpertiseByName = {
+  "AWS Cloud": 88,
+  Docker: 86,
+  GraphQL: 82,
+  PostgreSQL: 84,
+  Kubernetes: 78,
+  Redis: 80,
+  "CI/CD": 85,
+  Python: 79
+};
+
+const normalize = (value) => value.toLowerCase().trim().replace(/\s+/g, " ");
+
+const getLogoForSkill = (skillName) => {
+  const clean = normalize(skillName).replace(/\([^)]*\)/g, "").trim();
+  const parts = clean
+    .split(/[/,&]/)
+    .map((part) => normalize(part))
+    .filter(Boolean);
+
+  if (logoByTech[clean]) return logoByTech[clean];
+
+  for (const part of parts) {
+    const logo = logoByTech[part];
+    if (logo) return logo;
+  }
+
+  const keys = Object.keys(logoByTech).sort((a, b) => b.length - a.length);
+  for (const key of keys) {
+    if (clean.includes(key)) return logoByTech[key];
+  }
+
+  return logoByTech[normalize(skillName)] ?? null;
+};
+
+const toShortLabel = (skillName) => {
+  const compact = skillName
+    .replace(/[^A-Za-z0-9\s]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((chunk) => chunk[0]?.toUpperCase() ?? "")
+    .join("");
+  return compact || "SK";
+};
+
+const baseBars = t.skills.bars.map((skill) => ({
+  name: skill.name,
+  value: skill.value
+}));
+
+const extraChips = t.skills.chips
+  .filter((chip) => !baseBars.some((bar) => normalize(bar.name).includes(normalize(chip))))
+  .map((chip) => ({
+    name: chip,
+    value: chipExpertiseByName[chip] ?? 75
+  }));
+
+const skillCards = [...baseBars, ...extraChips].map((skill) => ({
+  name: skill.name,
+  value: skill.value,
+  logo: getLogoForSkill(skill.name),
+  short: toShortLabel(skill.name)
+}));
+
+const expertiseBySkill = (t.skills && t.skills.expertise) || {};
+
+const getExpertiseCopy = (skillName, value) => {
+  if (expertiseBySkill[skillName]) return expertiseBySkill[skillName];
+
+  if (isSpanish) {
+    if (value >= 90) return `Nivel de expertise: ${value}%. Dominio avanzado en proyectos productivos.`;
+    if (value >= 80) return `Nivel de expertise: ${value}%. Experiencia solida aplicandolo en produccion.`;
+    return `Nivel de expertise: ${value}%. Experiencia practica con implementacion continua.`;
+  }
+
+  if (value >= 90) return `Expertise level: ${value}%. Advanced mastery across production projects.`;
+  if (value >= 80) return `Expertise level: ${value}%. Strong hands-on experience in production.`;
+  return `Expertise level: ${value}%. Practical experience with continuous implementation.`;
+};
+---
+
+<section id="skills" class="space-y-10 animate-rise delay-1">
+  <div class="flex items-center gap-4">
+    <h2 class="font-headline text-xs font-black uppercase tracking-[0.4em] text-coffee/40">{t.skills.title}</h2>
+    <div class="h-px flex-1 bg-coffee/10"></div>
+  </div>
+
+  <div class="space-y-5" data-skills-grid>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {skillCards.map((skill) => (
+        <article class="skill-card technical-parchment border border-coffee/10 bg-white p-4" data-skill-card>
+          <button
+            type="button"
+            class="flex w-full items-center gap-3 text-left"
+            data-skill-trigger
+            aria-expanded="false"
+            aria-label={`${isSpanish ? "Mostrar detalle de" : "Show details for"} ${skill.name}`}
+          >
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-coffee/10 bg-surface/70 p-2">
+              {skill.logo ? (
+                <>
+                  <img
+                    src={skill.logo}
+                    alt={skill.name}
+                    class="h-8 w-8 object-contain"
+                    loading="lazy"
+                    onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
+                  />
+                  <span class="hidden font-headline text-sm font-black uppercase tracking-widest text-coffee-light">{skill.short}</span>
+                </>
+              ) : (
+                <span class="font-headline text-sm font-black uppercase tracking-widest text-coffee-light">{skill.short}</span>
+              )}
+            </div>
+
+            <h3 class="font-headline text-xs font-black uppercase tracking-[0.14em] text-coffee">{skill.name}</h3>
+          </button>
+
+          <div class="skill-description">
+            <p class="pt-3 text-sm leading-relaxed text-coffee-light">{getExpertiseCopy(skill.name, skill.value)}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+
+  </div>
+</section>
+
+<style>
+  .skill-card {
+    transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .skill-card:hover,
+  .skill-card:focus-within,
+  .skill-card.is-open {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--color-secondary) 30%, transparent);
+    box-shadow: 0 8px 24px color-mix(in oklab, var(--color-coffee) 12%, transparent);
+  }
+
+  .skill-description {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 240ms ease, opacity 180ms ease;
+  }
+
+  .skill-card:hover .skill-description,
+  .skill-card:focus-within .skill-description,
+  .skill-card.is-open .skill-description {
+    max-height: 14rem;
+    opacity: 1;
+  }
+</style>
+
+<script>
+  document.querySelectorAll("[data-skills-grid]").forEach((root) => {
+    const cards = Array.from(root.querySelectorAll("[data-skill-card]"));
+
+    cards.forEach((card) => {
+      if (!(card instanceof HTMLElement)) return;
+      const trigger = card.querySelector("[data-skill-trigger]");
+      if (!(trigger instanceof HTMLButtonElement)) return;
+
+      trigger.addEventListener("click", () => {
+        const isOpen = card.classList.toggle("is-open");
+        trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+    });
+  });
+</script>

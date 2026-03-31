@@ -1,0 +1,58 @@
+---
+interface Props {
+  t: any;
+}
+
+const { t } = Astro.props;
+
+const normalize = (value: string) => value.trim();
+
+const getInitials = (name: string) => {
+  const tokens = normalize(name)
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2);
+
+  const initials = tokens.map((token) => token[0]?.toUpperCase() ?? "").join("");
+  return initials || "BR";
+};
+---
+
+<section id="trusted-brands" class="space-y-10 animate-rise delay-2">
+  <div class="flex items-center gap-4">
+    <h2 class="font-headline text-xs font-black uppercase tracking-[0.4em] text-coffee/40">{t.trustedBrands.title}</h2>
+    <div class="h-px flex-1 bg-coffee/10"></div>
+  </div>
+
+  <p class="max-w-3xl text-sm font-medium leading-relaxed text-coffee-light">
+    {t.trustedBrands.summary}
+  </p>
+
+  <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    {t.trustedBrands.items.map((brand: { name: string; role: string; logo?: string }) => (
+      <article class="technical-parchment border border-coffee/10 bg-white p-4 transition-transform duration-200 hover:-translate-y-0.5">
+        <div class="mb-4 flex h-16 items-center justify-center rounded-md border border-coffee/10 bg-surface/70 p-2">
+          {brand.logo ? (
+            <>
+              <img
+                src={brand.logo}
+                alt={brand.name}
+                class="h-10 w-full object-contain"
+                loading="lazy"
+                onerror="this.classList.add('hidden'); this.nextElementSibling?.classList.remove('hidden');"
+              />
+              <span class="hidden font-headline text-sm font-black uppercase tracking-[0.2em] text-coffee-light">{getInitials(brand.name)}</span>
+            </>
+          ) : (
+            <span class="font-headline text-sm font-black uppercase tracking-[0.2em] text-coffee-light">{getInitials(brand.name)}</span>
+          )}
+        </div>
+
+        <p class="truncate font-headline text-[11px] font-black uppercase tracking-[0.13em] text-coffee" title={brand.name}>{brand.name}</p>
+        <p class="mt-2 inline-flex rounded border border-coffee/10 bg-background px-2 py-1 text-[10px] font-black uppercase tracking-widest text-coffee-light">
+          {t.trustedBrands.roles[brand.role] ?? brand.role}
+        </p>
+      </article>
+    ))}
+  </div>
+</section>

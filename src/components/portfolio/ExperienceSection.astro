@@ -1,0 +1,36 @@
+---
+interface Props {
+  t: any;
+}
+
+const { t } = Astro.props;
+---
+
+<section id="experience" class="space-y-12 animate-rise delay-2">
+  <div class="flex items-center gap-4">
+    <h2 class="font-headline text-xs font-black uppercase tracking-[0.4em] text-coffee/40">{t.experience.title}</h2>
+    <div class="h-px flex-1 bg-coffee/10"></div>
+  </div>
+
+  <div class="space-y-16">
+    {t.experience.roles.map((role: { title: string; period: string; location: string; items: string[]; accent: string }) => (
+      <article class:list={["relative pl-8", role.accent === "primary" ? "border-l-2 border-primary" : "border-l-2 border-coffee/10"]}>
+        <div class="mb-4 flex flex-col justify-between gap-2 md:flex-row md:items-baseline">
+          <h3 class="font-headline text-2xl font-bold text-on-surface">{role.title}</h3>
+          <span class:list={["font-mono text-xs font-bold uppercase tracking-widest", role.accent === "primary" ? "text-secondary" : "text-coffee-light"]}>{role.period}</span>
+        </div>
+
+        <p class="mb-6 text-xs font-black uppercase tracking-widest text-coffee-light opacity-60">{role.location}</p>
+
+        <ul class="space-y-6 text-coffee">
+          {role.items.map((item: string) => (
+            <li class="flex gap-4 font-medium">
+              <span class:list={["text-xs font-black", role.accent === "primary" ? "text-secondary" : "text-coffee-light opacity-30"]}>/</span>
+              <span class="leading-relaxed">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>
