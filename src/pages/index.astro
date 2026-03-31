@@ -30,7 +30,10 @@ const previewImage = `${canonicalBase}/favicon.svg`;
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={t.seo.description} />
 		<meta name="keywords" content={t.seo.keywords} />
-		<meta name="robots" content="index, follow" />
+		<meta name="robots" content={t.seo.robots} />
+		<meta name="author" content={t.seo.author} />
+		<meta name="language" content={t.seo.language} />
+		<meta name="theme-color" content="#0f172a" />
 
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
@@ -39,18 +42,24 @@ const previewImage = `${canonicalBase}/favicon.svg`;
 		<link rel="alternate" hreflang="es" href={esHref} />
 		<link rel="alternate" hreflang="x-default" href={enHref} />
 
-		<meta property="og:type" content="website" />
+		<!-- Open Graph Tags -->
+		<meta property="og:type" content={t.seo.ogType} />
 		<meta property="og:site_name" content={t.seo.siteName} />
 		<meta property="og:title" content={t.seo.ogTitle} />
 		<meta property="og:description" content={t.seo.ogDescription} />
 		<meta property="og:url" content={canonical} />
-		<meta property="og:image" content={previewImage} />
+		<meta property="og:image" content={`${canonicalBase}${t.seo.ogImage}`} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
 		<meta property="og:locale" content={locale === "es" ? "es_ES" : "en_US"} />
 
+		<!-- Twitter Card Tags -->
 		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content={t.seo.twitterHandle} />
+		<meta name="twitter:creator" content={t.seo.twitterHandle} />
 		<meta name="twitter:title" content={t.seo.ogTitle} />
 		<meta name="twitter:description" content={t.seo.ogDescription} />
-		<meta name="twitter:image" content={previewImage} />
+		<meta name="twitter:image" content={`${canonicalBase}${t.seo.ogImage}`} />
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -14,8 +14,8 @@ const { t } = Astro.props;
     </div>
 
     <nav class="flex gap-8 sm:gap-12" aria-label="Social links">
-      {t.footer.links.map((label: string) => (
-        <a class="font-body text-[0.75rem] uppercase tracking-[0.05em] text-[#1b1d0e] transition-colors hover:text-[#005faf]" href="#">{label}</a>
+      {t.footer.links.map((link: { name: string; url: string }) => (
+        <a class="font-body text-[0.75rem] uppercase tracking-[0.05em] text-[#1b1d0e] transition-colors hover:text-[#005faf]" target="_blank" href={link.url}>{link.name}</a>
       ))}
     </nav>
 
